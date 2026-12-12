@@ -114,8 +114,6 @@
                     <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="560">
                         <Image Source="{StaticResource LogoImage}" Width="72" Height="72" Margin="0,0,0,14"/>
                         <TextBlock Text="Şüpheli bir dosyayı açmadan önce inceleyin" FontSize="17" FontWeight="SemiBold" HorizontalAlignment="Center"/>
-                        <TextBlock Style="{StaticResource Hint}" TextAlignment="Center" Margin="0,8,0,0"
-                                   Text="Crypton File Triage dosyayı çalıştırmaz, görüntülemez ve diske çıkarmaz. Baytları okuyup yapıyı, makroları, betikleri, bağlantıları ve imzaları statik olarak inceler; risk kararı ve öneri verir."/>
                         <TextBlock Style="{StaticResource Warn}" TextAlignment="Center" Margin="0,10,0,0"
                                    Text="Statik inceleme zararsızlığı kanıtlamaz. Şüphe sürüyorsa dosyayı yalnızca yalıtılmış bir sandbox'ta açın."/>
                     </StackPanel>
