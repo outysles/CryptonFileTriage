@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/Crypton.FileTriage.Core/Crypton.FileTriage.Core.csproj" />
+    <Project Path="src/CryptonFileTriage/CryptonFileTriage.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Crypton.FileTriage.Tests/Crypton.FileTriage.Tests.csproj" />
+  </Folder>
+</Solution>

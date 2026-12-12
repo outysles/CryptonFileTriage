@@ -1,0 +1,13 @@
+bin/
+obj/
+dist/
+dist-*/
+.vs/
+*.user
+TestResults/
+*.cnv
+*.cra
+*.prev
+*.tmp
+
+.demo/

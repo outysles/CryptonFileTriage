@@ -1,0 +1,331 @@
+<Window x:Class="Crypton.FileTriage.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Crypton File Triage"
+        Style="{StaticResource CryptonWindow}"
+        Icon="pack://application:,,,/Assets/app.ico"
+        Width="1280" Height="820" MinWidth="960" MinHeight="580"
+        WindowStartupLocation="CenterScreen">
+    <Window.Resources>
+        <Style x:Key="SevBadge" TargetType="Border">
+            <Setter Property="CornerRadius" Value="4"/>
+            <Setter Property="Padding" Value="8,2"/>
+            <Setter Property="Background" Value="{StaticResource Bg3}"/>
+        </Style>
+        <Style x:Key="FindingRow" TargetType="DataGridRow">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Severity}" Value="Yuksek"><Setter Property="Background" Value="#4A1E1E"/></DataTrigger>
+                <DataTrigger Binding="{Binding Severity}" Value="Orta"><Setter Property="Background" Value="#3D3414"/></DataTrigger>
+                <DataTrigger Binding="{Binding Severity}" Value="Dusuk"><Setter Property="Background" Value="#1B2B3D"/></DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="StringRow" TargetType="DataGridRow">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Highlight}" Value="True"><Setter Property="Foreground" Value="{StaticResource Accent}"/></DataTrigger>
+                <DataTrigger Binding="{Binding Kind}" Value="Api"><Setter Property="Foreground" Value="#FF8A80"/></DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="VerdictText" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource TextDim}"/>
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding Verdict}" Value="Yuksek"><Setter Property="Foreground" Value="{StaticResource Danger}"/></DataTrigger>
+                <DataTrigger Binding="{Binding Verdict}" Value="Orta"><Setter Property="Foreground" Value="{StaticResource Warning}"/></DataTrigger>
+                <DataTrigger Binding="{Binding Verdict}" Value="Dusuk"><Setter Property="Foreground" Value="#7FB2FF"/></DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="KvKey" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource TextDim}"/>
+            <Setter Property="Margin" Value="0,3,16,3"/>
+            <Setter Property="VerticalAlignment" Value="Top"/>
+        </Style>
+        <Style x:Key="KvValue" TargetType="TextBox" BasedOn="{StaticResource ValueText}">
+            <Setter Property="Margin" Value="0,3,0,3"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
+        </Style>
+        <DataTemplate x:Key="KvTemplate">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="190"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="{Binding Key}" Style="{StaticResource KvKey}" TextWrapping="Wrap"/>
+                <TextBox Grid.Column="1" Text="{Binding Value, Mode=OneWay}" Style="{StaticResource KvValue}"/>
+            </Grid>
+        </DataTemplate>
+    </Window.Resources>
+    <DockPanel>
+        <!-- Üst çubuk -->
+        <Border DockPanel.Dock="Top" Background="{StaticResource Bg1}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1" Padding="14,8">
+            <DockPanel LastChildFill="False">
+                <Image Source="{StaticResource LogoImage}" Width="28" Height="28" DockPanel.Dock="Left"/>
+                <TextBlock Text="CRYPTON" FontWeight="Bold" FontSize="15" VerticalAlignment="Center" Margin="10,0,0,0" DockPanel.Dock="Left"/>
+                <TextBlock Text="FILE TRIAGE" Foreground="{StaticResource TextDim}" FontSize="11" VerticalAlignment="Center" Margin="8,2,0,0" DockPanel.Dock="Left"/>
+                <Button DockPanel.Dock="Right" Content="Ayarlar" Command="{Binding SettingsCommand}" Style="{StaticResource GhostButton}"/>
+                <TextBlock DockPanel.Dock="Right" VerticalAlignment="Center" Foreground="{StaticResource TextDim}" FontSize="12" Margin="0,0,14,0"
+                           Text="Yalnızca statik inceleme · dosya asla çalıştırılmaz veya açılmaz"/>
+            </DockPanel>
+        </Border>
+
+        <!-- Durum çubuğu -->
+        <Border DockPanel.Dock="Bottom" Background="{StaticResource Bg1}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,1,0,0" Padding="14,6">
+            <TextBlock Text="{Binding Status}" Foreground="{StaticResource TextDim}" TextTrimming="CharacterEllipsis"/>
+        </Border>
+
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="270"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Sol: bırakma alanı + oturum geçmişi -->
+            <Border Background="{StaticResource Bg1}" BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,1,0" Padding="12">
+                <DockPanel>
+                    <Border x:Name="DropZone" DockPanel.Dock="Top" AllowDrop="True" Drop="OnDrop" DragOver="OnDragOver" DragLeave="OnDragLeave"
+                            Background="{StaticResource Bg2}" BorderBrush="{StaticResource BorderStrong}" BorderThickness="1.5" CornerRadius="8" Padding="14,20"
+                            AutomationProperties.Name="Bırakma alanı">
+                        <StackPanel HorizontalAlignment="Center">
+                            <TextBlock Text="&#xE896;" Style="{StaticResource Icon}" FontSize="28" HorizontalAlignment="Center" Foreground="{StaticResource Accent}"/>
+                            <TextBlock Text="Dosyayı buraya bırakın" HorizontalAlignment="Center" FontWeight="SemiBold" Margin="0,8,0,2"/>
+                            <TextBlock Text="exe · dll · pdf · doc/xls/ppt · docx/xlsm · zip · rtf · lnk · js/vbs/hta · iso" TextWrapping="Wrap" TextAlignment="Center"
+                                       Foreground="{StaticResource TextFaint}" FontSize="11"/>
+                            <Button Content="Aç…" Command="{Binding OpenCommand}" Style="{StaticResource AccentButton}" HorizontalAlignment="Center" MinWidth="110" Margin="0,12,0,0"/>
+                        </StackPanel>
+                    </Border>
+                    <DockPanel DockPanel.Dock="Top" Margin="2,16,0,6">
+                        <Button DockPanel.Dock="Right" Content="Temizle" Command="{Binding ClearCommand}" Style="{StaticResource LinkButton}"/>
+                        <TextBlock Text="BU OTURUMDA İNCELENENLER" Style="{StaticResource Caption}" VerticalAlignment="Center"/>
+                    </DockPanel>
+                    <TextBlock DockPanel.Dock="Bottom" Style="{StaticResource Hint}" FontSize="11" Margin="2,8,0,0"
+                               Text="Geçmiş yalnızca bellekte tutulur; uygulama kapanınca silinir."/>
+                    <ListBox ItemsSource="{Binding Recent}" SelectedItem="{Binding Selected}" AutomationProperties.Name="İncelenen dosyalar">
+                        <ListBox.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Margin="2,4">
+                                    <TextBlock Text="{Binding Name}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                                    <TextBlock Text="{Binding VerdictName}" FontSize="11" Style="{StaticResource VerdictText}"/>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ListBox.ItemTemplate>
+                    </ListBox>
+                </DockPanel>
+            </Border>
+
+            <!-- Sağ: sonuç sekmeleri -->
+            <Grid Grid.Column="1" Margin="14,12,14,12">
+                <Border Style="{StaticResource Panel}" Visibility="{Binding HasSelection, Converter={StaticResource InverseBoolToVis}}">
+                    <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center" MaxWidth="560">
+                        <Image Source="{StaticResource LogoImage}" Width="72" Height="72" Margin="0,0,0,14"/>
+                        <TextBlock Text="Şüpheli bir dosyayı açmadan önce inceleyin" FontSize="17" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+                        <TextBlock Style="{StaticResource Hint}" TextAlignment="Center" Margin="0,8,0,0"
+                                   Text="Crypton File Triage dosyayı çalıştırmaz, görüntülemez ve diske çıkarmaz. Baytları okuyup yapıyı, makroları, betikleri, bağlantıları ve imzaları statik olarak inceler; risk kararı ve öneri verir."/>
+                        <TextBlock Style="{StaticResource Warn}" TextAlignment="Center" Margin="0,10,0,0"
+                                   Text="Statik inceleme zararsızlığı kanıtlamaz. Şüphe sürüyorsa dosyayı yalnızca yalıtılmış bir sandbox'ta açın."/>
+                    </StackPanel>
+                </Border>
+
+                <TabControl Visibility="{Binding HasSelection, Converter={StaticResource BoolToVis}}" DataContext="{Binding}">
+                    <!-- Özet -->
+                    <TabItem Header="Özet">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" DataContext="{Binding Selected}">
+                            <StackPanel Margin="4,10,4,4">
+                                <Border Style="{StaticResource Panel}">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Margin="0,0,24,0">
+                                            <TextBlock Text="KARAR" Style="{StaticResource Caption}"/>
+                                            <TextBlock Text="{Binding VerdictName}" FontSize="26" FontWeight="Bold" Style="{StaticResource VerdictText}"/>
+                                            <TextBlock Foreground="{StaticResource TextDim}" FontSize="12">
+                                                <Run Text="Puan"/> <Run Text="{Binding R.Score, Mode=OneWay}"/><Run Text="/100 · "/><Run Text="{Binding CountsText, Mode=OneWay}"/>
+                                            </TextBlock>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding R.FileName}" FontWeight="SemiBold" FontSize="15" TextTrimming="CharacterEllipsis"/>
+                                            <TextBlock Text="{Binding R.KindDescription}" Foreground="{StaticResource TextDim}"/>
+                                            <TextBlock Text="{Binding R.Summary}" TextWrapping="Wrap" Margin="0,8,0,0"/>
+                                        </StackPanel>
+                                        <Border Grid.Column="2" Background="{StaticResource Bg3}" CornerRadius="6" Padding="16,10" Margin="16,0,0,0" VerticalAlignment="Center">
+                                            <StackPanel>
+                                                <TextBlock Text="ÖNERİ" Style="{StaticResource Caption}"/>
+                                                <TextBlock Text="{Binding R.Recommendation}" FontSize="18" FontWeight="SemiBold" Style="{StaticResource VerdictText}"/>
+                                            </StackPanel>
+                                        </Border>
+                                    </Grid>
+                                </Border>
+                                <DockPanel Margin="0,14,0,6">
+                                    <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                                        <Button Content="Rapor (Markdown)…" Command="{Binding DataContext.ExportMarkdownCommand, RelativeSource={RelativeSource AncestorType=Window}}" Margin="0,0,6,0"/>
+                                        <Button Content="Bulgular (CSV)…" Command="{Binding DataContext.ExportFindingsCsvCommand, RelativeSource={RelativeSource AncestorType=Window}}" Margin="0,0,6,0"/>
+                                        <Button Content="Kaydet…" Command="{Binding DataContext.SaveCopyCommand, RelativeSource={RelativeSource AncestorType=Window}}" Style="{StaticResource GhostButton}"
+                                                ToolTip="Dosyanın bir kopyasını kaydeder (uyarı ile). Dosya açılmaz."/>
+                                    </StackPanel>
+                                    <TextBlock Text="BULGULAR VE GEREKÇELER" Style="{StaticResource Caption}" VerticalAlignment="Center"/>
+                                </DockPanel>
+                                <DataGrid ItemsSource="{Binding Findings}" AutoGenerateColumns="False" IsReadOnly="True" RowStyle="{StaticResource FindingRow}"
+                                          HeadersVisibility="Column" MinHeight="120" RowHeight="NaN" MinRowHeight="32" AutomationProperties.Name="Bulgular">
+                                    <DataGrid.Columns>
+                                        <DataGridTextColumn Header="Önem" Binding="{Binding SeverityName}" Width="80"/>
+                                        <DataGridTextColumn Header="Ağırlık" Binding="{Binding Weight}" Width="66"/>
+                                        <DataGridTextColumn Header="Kategori" Binding="{Binding Category}" Width="110"/>
+                                        <DataGridTextColumn Header="Bulgu" Binding="{Binding Title}" Width="2*">
+                                            <DataGridTextColumn.ElementStyle><Style TargetType="TextBlock"><Setter Property="TextWrapping" Value="Wrap"/><Setter Property="Margin" Value="0,6"/></Style></DataGridTextColumn.ElementStyle>
+                                        </DataGridTextColumn>
+                                        <DataGridTextColumn Header="Ayrıntı" Binding="{Binding Detail}" Width="3*">
+                                            <DataGridTextColumn.ElementStyle><Style TargetType="TextBlock"><Setter Property="TextWrapping" Value="Wrap"/><Setter Property="Margin" Value="0,6"/><Setter Property="Foreground" Value="{StaticResource TextDim}"/></Style></DataGridTextColumn.ElementStyle>
+                                        </DataGridTextColumn>
+                                    </DataGrid.Columns>
+                                </DataGrid>
+                                <TextBlock Style="{StaticResource Hint}" FontSize="11.5" Margin="0,10,0,0"
+                                           Text="Karar ağırlıklı bulgulara dayanır (yüksek 40, orta 15, düşük 5). Statik inceleme paketlenmiş/şifreli yükleri ve çalışma anı davranışını göremez; dinamik analiz için sandbox gerekir."/>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </TabItem>
+
+                    <!-- Dosya -->
+                    <TabItem Header="Dosya">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" DataContext="{Binding Selected}">
+                            <StackPanel Margin="4,10,4,4">
+                                <Border Style="{StaticResource Panel}">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="190"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/><RowDefinition/>
+                                        </Grid.RowDefinitions>
+                                        <TextBlock Grid.Row="0" Text="Ad" Style="{StaticResource KvKey}"/>
+                                        <TextBox Grid.Row="0" Grid.Column="1" Text="{Binding R.FileName, Mode=OneWay}" Style="{StaticResource KvValue}"/>
+                                        <TextBlock Grid.Row="1" Text="Konum" Style="{StaticResource KvKey}"/>
+                                        <TextBox Grid.Row="1" Grid.Column="1" Text="{Binding R.FilePath, Mode=OneWay}" Style="{StaticResource KvValue}"/>
+                                        <TextBlock Grid.Row="2" Text="Gerçek tür (imza)" Style="{StaticResource KvKey}"/>
+                                        <TextBox Grid.Row="2" Grid.Column="1" Text="{Binding R.KindDescription, Mode=OneWay}" Style="{StaticResource KvValue}"/>
+                                        <TextBlock Grid.Row="3" Text="Uzantı" Style="{StaticResource KvKey}"/>
+                                        <TextBlock Grid.Row="3" Grid.Column="1" Margin="0,3"><Run Text="."/><Run Text="{Binding R.ClaimedExtension, Mode=OneWay}"/><Run Text=" — "/><Run Text="{Binding TypeMatch, Mode=OneWay}"/></TextBlock>
+                                        <TextBlock Grid.Row="4" Text="Boyut" Style="{StaticResource KvKey}"/>
+                                        <TextBox Grid.Row="4" Grid.Column="1" Text="{Binding R.SizeText, Mode=OneWay}" Style="{StaticResource KvValue}"/>
+                                        <TextBlock Grid.Row="5" Text="Entropi" Style="{StaticResource KvKey}"/>
+                                        <TextBox Grid.Row="5" Grid.Column="1" Text="{Binding EntropyText, Mode=OneWay}" Style="{StaticResource KvValue}"/>
+                                        <TextBlock Grid.Row="6" Text="SHA-256" Style="{StaticResource KvKey}"/>
+                                        <TextBox Grid.Row="6" Grid.Column="1" Text="{Binding R.Sha256, Mode=OneWay}" Style="{StaticResource KvValue}" FontFamily="{StaticResource Mono}"/>
+                                        <Button Grid.Row="6" Grid.Column="2" Content="Kopyala" Style="{StaticResource LinkButton}" Command="{Binding DataContext.CopyCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding R.Sha256}"/>
+                                        <TextBlock Grid.Row="7" Text="SHA-1" Style="{StaticResource KvKey}"/>
+                                        <TextBox Grid.Row="7" Grid.Column="1" Text="{Binding R.Sha1, Mode=OneWay}" Style="{StaticResource KvValue}" FontFamily="{StaticResource Mono}"/>
+                                        <Button Grid.Row="7" Grid.Column="2" Content="Kopyala" Style="{StaticResource LinkButton}" Command="{Binding DataContext.CopyCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding R.Sha1}"/>
+                                        <TextBlock Grid.Row="8" Text="MD5" Style="{StaticResource KvKey}"/>
+                                        <TextBox Grid.Row="8" Grid.Column="1" Text="{Binding R.Md5, Mode=OneWay}" Style="{StaticResource KvValue}" FontFamily="{StaticResource Mono}"/>
+                                        <Button Grid.Row="8" Grid.Column="2" Content="Kopyala" Style="{StaticResource LinkButton}" Command="{Binding DataContext.CopyCommand, RelativeSource={RelativeSource AncestorType=Window}}" CommandParameter="{Binding R.Md5}"/>
+                                        <TextBlock Grid.Row="9" Text="Dijital imza" Style="{StaticResource KvKey}"/>
+                                        <TextBox Grid.Row="9" Grid.Column="1" Text="{Binding SignatureText, Mode=OneWay}" Style="{StaticResource KvValue}"/>
+                                    </Grid>
+                                </Border>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </TabItem>
+
+                    <!-- Yapı: PE / PDF / Office / Arşiv / Betik / LNK … -->
+                    <TabItem Header="{Binding Selected.StructureTitle}" Visibility="{Binding Selected.HasStructure, Converter={StaticResource BoolToVis}, FallbackValue=Collapsed}">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto" DataContext="{Binding Selected}">
+                            <ItemsControl ItemsSource="{Binding Reports}" Margin="4,10,4,4">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <StackPanel Margin="0,0,0,18">
+                                            <TextBlock Text="{Binding Kind}" Style="{StaticResource H2}" Margin="0,0,0,6" Visibility="{Binding ShowKind, Converter={StaticResource BoolToVis}}"/>
+                                            <Border Style="{StaticResource Panel}" Padding="14,10">
+                                                <ItemsControl ItemsSource="{Binding Properties}" ItemTemplate="{StaticResource KvTemplate}"/>
+                                            </Border>
+                                            <ItemsControl ItemsSource="{Binding Tables}">
+                                                <ItemsControl.ItemTemplate>
+                                                    <DataTemplate>
+                                                        <StackPanel Margin="0,12,0,0">
+                                                            <TextBlock Text="{Binding Title}" Style="{StaticResource Caption}" Margin="0,0,0,6"/>
+                                                            <DataGrid ItemsSource="{Binding View}" AutoGenerateColumns="True" IsReadOnly="True" HeadersVisibility="Column"
+                                                                      AutoGeneratingColumn="OnAutoColumn" MaxHeight="380" CanUserAddRows="False"/>
+                                                        </StackPanel>
+                                                    </DataTemplate>
+                                                </ItemsControl.ItemTemplate>
+                                            </ItemsControl>
+                                            <StackPanel Margin="0,12,0,0" Visibility="{Binding TextPreview, Converter={StaticResource NullToVis}}">
+                                                <TextBlock Text="{Binding TextPreviewTitle}" Style="{StaticResource Caption}" Margin="0,0,0,6"/>
+                                                <TextBox Text="{Binding TextPreview, Mode=OneWay}" IsReadOnly="True" FontFamily="{StaticResource Mono}" FontSize="12"
+                                                         TextWrapping="NoWrap" AcceptsReturn="True" MaxHeight="420" HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto"/>
+                                            </StackPanel>
+                                        </StackPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
+                    </TabItem>
+
+                    <!-- Dizeler -->
+                    <TabItem Header="Dizeler">
+                        <DockPanel Margin="4,10,4,4">
+                            <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
+                                <CheckBox DockPanel.Dock="Right" Content="Yalnızca işaretliler (URL, IP, API, yol, Base64…)" IsChecked="{Binding OnlyFlagged}" VerticalAlignment="Center" Margin="12,0,0,0"/>
+                                <TextBlock DockPanel.Dock="Right" Text="{Binding StringsInfo}" Foreground="{StaticResource TextDim}" VerticalAlignment="Center" Margin="12,0,0,0"/>
+                                <TextBox Text="{Binding StringFilter, UpdateSourceTrigger=PropertyChanged, Delay=250}" AutomationProperties.Name="Dize filtresi" ToolTip="Dizelerde ara"/>
+                            </DockPanel>
+                            <DataGrid ItemsSource="{Binding Strings}" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column" RowStyle="{StaticResource StringRow}"
+                                      EnableRowVirtualization="True" VirtualizingPanel.IsVirtualizingWhenGrouping="True" VirtualizingPanel.ScrollUnit="Pixel">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Ofset" Binding="{Binding OffsetHex}" Width="100" FontFamily="{StaticResource Mono}"/>
+                                    <DataGridTextColumn Header="Tür" Binding="{Binding KindName}" Width="110"/>
+                                    <DataGridCheckBoxColumn Header="UTF-16" Binding="{Binding Unicode}" Width="60"/>
+                                    <DataGridTextColumn Header="Dize" Binding="{Binding Text}" Width="*" FontFamily="{StaticResource Mono}"/>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </DockPanel>
+                    </TabItem>
+
+                    <!-- IOC -->
+                    <TabItem Header="IOC">
+                        <DockPanel Margin="4,10,4,4">
+                            <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8">
+                                <Button Content="Etkisiz kopyala" Command="{Binding CopyIocCommand}" CommandParameter="defanged" Margin="0,0,6,0"/>
+                                <Button Content="Ham kopyala" Command="{Binding CopyIocCommand}" CommandParameter="raw" Margin="0,0,6,0" Style="{StaticResource GhostButton}"/>
+                                <Button Content="CSV (etkisiz)…" Command="{Binding ExportIocCsvCommand}" CommandParameter="defanged" Margin="0,0,6,0"/>
+                                <Button Content="CSV (ham)…" Command="{Binding ExportIocCsvCommand}" CommandParameter="raw" Style="{StaticResource GhostButton}"/>
+                            </StackPanel>
+                            <TextBlock DockPanel.Dock="Bottom" Style="{StaticResource Hint}" FontSize="11.5" Margin="0,8,0,0"
+                                       Text="Etkisiz (defanged) biçim, bağlantıların yanlışlıkla tıklanmasını önler. CSV hücreleri formül enjeksiyonuna karşı korunur."/>
+                            <DataGrid ItemsSource="{Binding Selected.R.Iocs}" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Tür" Binding="{Binding TypeName}" Width="100"/>
+                                    <DataGridTextColumn Header="Etkisiz" Binding="{Binding Defanged}" Width="*" FontFamily="{StaticResource Mono}"/>
+                                    <DataGridTextColumn Header="Ham" Binding="{Binding Value}" Width="*" FontFamily="{StaticResource Mono}"/>
+                                    <DataGridTextColumn Header="Kaynak" Binding="{Binding Source}" Width="90"/>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </DockPanel>
+                    </TabItem>
+
+                    <!-- İtibar -->
+                    <TabItem Header="İtibar">
+                        <DockPanel Margin="4,10,4,4">
+                            <Border DockPanel.Dock="Top" Style="{StaticResource Panel}" Margin="0,0,0,10">
+                                <DockPanel>
+                                    <Button DockPanel.Dock="Right" Content="Karmayı sorgula" Command="{Binding ReputationCommand}" Style="{StaticResource AccentButton}" VerticalAlignment="Center"/>
+                                    <StackPanel Margin="0,0,16,0">
+                                        <TextBlock Text="{Binding OnlineHint}" TextWrapping="Wrap"/>
+                                        <TextBlock Text="{Binding Selected.R.Sha256}" FontFamily="{StaticResource Mono}" Foreground="{StaticResource TextDim}" Margin="0,6,0,0"/>
+                                    </StackPanel>
+                                </DockPanel>
+                            </Border>
+                            <DataGrid ItemsSource="{Binding Selected.Reputation}" AutoGenerateColumns="False" IsReadOnly="True" HeadersVisibility="Column">
+                                <DataGrid.Columns>
+                                    <DataGridTextColumn Header="Sağlayıcı" Binding="{Binding Provider}" Width="130"/>
+                                    <DataGridTextColumn Header="Durum" Binding="{Binding StatusText}" Width="120"/>
+                                    <DataGridTextColumn Header="Ayrıntı" Binding="{Binding Message}" Width="*"/>
+                                </DataGrid.Columns>
+                            </DataGrid>
+                        </DockPanel>
+                    </TabItem>
+                </TabControl>
+            </Grid>
+        </Grid>
+    </DockPanel>
+</Window>
