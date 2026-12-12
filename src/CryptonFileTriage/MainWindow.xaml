@@ -60,9 +60,7 @@
                 <Image Source="{StaticResource LogoImage}" Width="28" Height="28" DockPanel.Dock="Left"/>
                 <TextBlock Text="CRYPTON" FontWeight="Bold" FontSize="15" VerticalAlignment="Center" Margin="10,0,0,0" DockPanel.Dock="Left"/>
                 <TextBlock Text="FILE TRIAGE" Foreground="{StaticResource TextDim}" FontSize="11" VerticalAlignment="Center" Margin="8,2,0,0" DockPanel.Dock="Left"/>
-                <Button DockPanel.Dock="Right" Content="Ayarlar" Command="{Binding SettingsCommand}" Style="{StaticResource GhostButton}"/>
-                <TextBlock DockPanel.Dock="Right" VerticalAlignment="Center" Foreground="{StaticResource TextDim}" FontSize="12" Margin="0,0,14,0"
-                           Text="Yalnızca statik inceleme · dosya asla çalıştırılmaz veya açılmaz"/>
+                <Button DockPanel.Dock="Right" Content="Ayarlar" Command="{Binding SettingsCommand}" Style="{StaticResource AccentButton}" MinWidth="110"/>
             </DockPanel>
         </Border>
 

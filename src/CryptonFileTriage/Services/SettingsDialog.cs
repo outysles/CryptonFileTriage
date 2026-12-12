@@ -24,7 +24,6 @@ public static class SettingsDialog
 
         var online = new CheckBox { Content = "Çevrimiçi karma itibar sorgusunu etkinleştir", IsChecked = store.Settings.OnlineEnabled };
         root.Children.Add(online);
-        root.Children.Add(T("Varsayılan olarak kapalıdır. Açıkken bile sorgu yalnızca 'Karmayı sorgula' düğmesiyle ve onayınızla yapılır; yalnızca SHA-256 gönderilir, dosya asla yüklenmez."));
 
         PasswordBox Key(string label, string name)
         {
