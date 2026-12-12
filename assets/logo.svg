@@ -2,9 +2,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
   <path fill="#1C1D1F" d="M28,0 H228 A28,28 0 0 1 256,28 V228 A28,28 0 0 1 228,256 H28 A28,28 0 0 1 0,228 V28 A28,28 0 0 1 28,0 Z"/>
   <path fill="none" stroke="#3A3D42" stroke-width="4" d="M14,14 H242 V242 H14 Z"/>
-  <path fill="#A6FF00" d="M188 76 L156 48 H100 L56 92 V164 L100 208 H156 L188 180 L162 160 L146 176 H112 L88 152 V104 L112 80 H146 L162 96 Z"/>
-  <path fill="none" stroke="#E4E6EA" stroke-width="4" stroke-linejoin="miter" d="M104,102 H128 L140,114 V152 H104 Z M128,102 V114 H140"/>
-  <path fill="none" stroke="#4A5058" stroke-width="3" d="M111,124 H125 M111,133 H122"/>
-  <path fill="#A6FF00" stroke="#1C1D1F" stroke-width="3" d="M140,124 L154,129 V141 C154,150 147,155 140,158 C133,155 126,150 126,141 V129 Z"/>
-  <path fill="none" stroke="#1C1D1F" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" d="M134,141 L139,146 L147,135"/>
+  <path fill="#FF8A3D" d="M188 76 L156 48 H100 L56 92 V164 L100 208 H156 L188 180 L162 160 L146 176 H112 L88 152 V104 L112 80 H146 L162 96 Z"/>
+  <path fill="#FF8A3D" d="M103,108.85L125.14,108.85 125.14,115.88 111.63,115.88 111.63,125.28 124.04,125.28 124.04,132.27 111.63,132.27 111.63,147.15 103,147.15 103,108.85z M128.56,108.85L159,108.85 159,115.88 148.08,115.88 148.08,147.15 139.43,147.15 139.43,115.88 128.56,115.88 128.56,108.85z"/>
 </svg>

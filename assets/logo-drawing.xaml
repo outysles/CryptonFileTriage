@@ -1,9 +1,6 @@
 <DrawingGroup xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation">
     <GeometryDrawing Brush="#1C1D1F" Geometry="M28,0 H228 A28,28 0 0 1 256,28 V228 A28,28 0 0 1 228,256 H28 A28,28 0 0 1 0,228 V28 A28,28 0 0 1 28,0 Z"/>
     <GeometryDrawing Geometry="M14,14 H242 V242 H14 Z"><GeometryDrawing.Pen><Pen Brush="#3A3D42" Thickness="4"/></GeometryDrawing.Pen></GeometryDrawing>
-    <GeometryDrawing Brush="#A6FF00" Geometry="M188 76 L156 48 H100 L56 92 V164 L100 208 H156 L188 180 L162 160 L146 176 H112 L88 152 V104 L112 80 H146 L162 96 Z"/>
-    <GeometryDrawing Geometry="M104,102 H128 L140,114 V152 H104 Z M128,102 V114 H140"><GeometryDrawing.Pen><Pen Brush="#E4E6EA" Thickness="4" LineJoin="Miter"/></GeometryDrawing.Pen></GeometryDrawing>
-    <GeometryDrawing Geometry="M111,124 H125 M111,133 H122"><GeometryDrawing.Pen><Pen Brush="#4A5058" Thickness="3"/></GeometryDrawing.Pen></GeometryDrawing>
-    <GeometryDrawing Brush="#A6FF00" Geometry="M140,124 L154,129 V141 C154,150 147,155 140,158 C133,155 126,150 126,141 V129 Z"><GeometryDrawing.Pen><Pen Brush="#1C1D1F" Thickness="3"/></GeometryDrawing.Pen></GeometryDrawing>
-    <GeometryDrawing Geometry="M134,141 L139,146 L147,135"><GeometryDrawing.Pen><Pen Brush="#1C1D1F" Thickness="3" StartLineCap="Round" EndLineCap="Round" LineJoin="Round"/></GeometryDrawing.Pen></GeometryDrawing>
+    <GeometryDrawing Brush="#FF8A3D" Geometry="M188 76 L156 48 H100 L56 92 V164 L100 208 H156 L188 180 L162 160 L146 176 H112 L88 152 V104 L112 80 H146 L162 96 Z"/>
+    <GeometryDrawing Brush="#FF8A3D" Geometry="F1M103,108.85L125.14,108.85 125.14,115.88 111.63,115.88 111.63,125.28 124.04,125.28 124.04,132.27 111.63,132.27 111.63,147.15 103,147.15 103,108.85z M128.56,108.85L159,108.85 159,115.88 148.08,115.88 148.08,147.15 139.43,147.15 139.43,115.88 128.56,115.88 128.56,108.85z"/>
 </DrawingGroup>
