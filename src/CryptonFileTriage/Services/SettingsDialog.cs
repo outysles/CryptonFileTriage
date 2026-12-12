@@ -23,6 +23,8 @@ public static class SettingsDialog
         TextBlock T(string s, string style = "Hint") => new() { Text = s, Style = (Style)Application.Current.FindResource(style) };
 
         var online = new CheckBox { Content = "Çevrimiçi karma itibar sorgusunu etkinleştir", IsChecked = store.Settings.OnlineEnabled };
+        var menu = new CheckBox { Content = "Sağ tık menüsüne 'File Triage ile incele' ekle", IsChecked = ShellMenu.IsRegistered, Margin = new Thickness(0, 0, 0, 10) };
+        root.Children.Add(menu);
         root.Children.Add(online);
 
         PasswordBox Key(string label, string name)
@@ -46,6 +48,7 @@ public static class SettingsDialog
         w.Content = root;
         if (w.ShowDialog() != true) return false;
 
+        if (menu.IsChecked == true) ShellMenu.Register(); else ShellMenu.Unregister();
         store.Settings.OnlineEnabled = online.IsChecked == true;
         void Apply(PasswordBox pb, string name)
         {
