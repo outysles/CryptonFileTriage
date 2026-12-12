@@ -171,7 +171,8 @@
                                         <DataGridTextColumn Header="Bulgu" Binding="{Binding Title}" Width="2*">
                                             <DataGridTextColumn.ElementStyle><Style TargetType="TextBlock"><Setter Property="TextWrapping" Value="Wrap"/><Setter Property="Margin" Value="0,6"/></Style></DataGridTextColumn.ElementStyle>
                                         </DataGridTextColumn>
-                                        <DataGridTextColumn Header="Ayrıntı" Binding="{Binding Detail}" Width="3*">
+                                        <DataGridTextColumn Header="Ne demek?" Binding="{Binding Plain}" Width="3*">
+                                            <DataGridTextColumn.CellStyle><Style TargetType="DataGridCell" BasedOn="{StaticResource {x:Type DataGridCell}}"><Setter Property="ToolTip" Value="{Binding Detail}"/></Style></DataGridTextColumn.CellStyle>
                                             <DataGridTextColumn.ElementStyle><Style TargetType="TextBlock"><Setter Property="TextWrapping" Value="Wrap"/><Setter Property="Margin" Value="0,6"/><Setter Property="Foreground" Value="{StaticResource TextDim}"/></Style></DataGridTextColumn.ElementStyle>
                                         </DataGridTextColumn>
                                     </DataGrid.Columns>

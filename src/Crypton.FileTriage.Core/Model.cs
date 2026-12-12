@@ -25,6 +25,8 @@ public sealed record Finding(Severity Severity, string Category, string Title, s
 {
     public string SeverityName => SeverityText.Of(Severity);
     public int Weight => SeverityText.Weight(Severity);
+    /// <summary>Arayüzde gösterilen sade açıklama.</summary>
+    public string Plain => PlainText.For(this);
 }
 
 public enum IocType { Url, Domain, Ip, Email, Sha256, Sha1, Md5, Path, Registry }
