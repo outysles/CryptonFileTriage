@@ -1,4 +1,4 @@
-namespace Crypton.FileTriage;
+﻿namespace Crypton.FileTriage;
 
 /// <summary>Bulguları teknik bilgisi olmayan kullanıcıya günlük dille açıklar. Teknik ayrıntı Finding.Detail'de (raporda) kalır.</summary>
 public static class PlainText
@@ -123,7 +123,7 @@ public static class PlainText
         ("Uzak şablon", "Belge açılınca internetten başka bir dosya çekiyor."),
         ("Standart dışı RTF", "Belge, kontrol programlarını şaşırtmak için bozuk yazılmış olabilir."),
         // IOC
-        ("URL bulundu", "Dosyada internet adresleri var. Liste IOC sekmesinde."),
+        ("URL bulundu", "Dosyada internet adresleri var. Liste Markdown raporunda."),
         ("Doğrudan IP", "Dosya bir internet adresine isim yerine numarayla bağlanıyor; zararlılarda sık görülür."),
         ("Windows dışı çalıştırılabilir", "Bu, başka bir işletim sistemi için yapılmış bir program."),
         ("Dosya boş", "Dosyanın içi boş."),

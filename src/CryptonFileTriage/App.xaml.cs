@@ -1,4 +1,4 @@
-using System.Windows;
+﻿using System.Windows;
 using Crypton.FileTriage.App.Mvvm;
 using Crypton.FileTriage.App.Services;
 using Crypton.FileTriage.App.ViewModels;
@@ -18,7 +18,7 @@ public partial class App : Application
         };
         AsyncCommand.ErrorHandler = ex => Dialogs.Info("Hata", ErrorText.ToUserMessage(ex), error: true);
 
-        var vm = new MainViewModel(new SettingsStore());
+        var vm = new MainViewModel();
         var window = new MainWindow { DataContext = vm };
         MainWindow = window;
         window.Show();

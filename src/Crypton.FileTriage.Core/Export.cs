@@ -1,4 +1,4 @@
-using System.Text;
+﻿using System.Text;
 
 namespace Crypton.FileTriage;
 
@@ -14,17 +14,6 @@ public static class Export
 
     public static string CsvRow(params string?[] cells) => string.Join(";", cells.Select(CsvCell));
 
-    public static string IocCsv(AnalysisResult r, bool defanged)
-    {
-        var sb = new StringBuilder();
-        sb.AppendLine(CsvRow("Tür", "Değer", "Kaynak", "Dosya"));
-        foreach (var i in r.Iocs) sb.AppendLine(CsvRow(i.TypeName, defanged ? i.Defanged : i.Value, i.Source, r.FileName));
-        return sb.ToString();
-    }
-
-    public static string IocText(AnalysisResult r, bool defanged) =>
-        string.Join(Environment.NewLine, r.Iocs.Select(i => defanged ? i.Defanged : i.Value));
-
     public static string FindingsCsv(AnalysisResult r)
     {
         var sb = new StringBuilder();
@@ -35,7 +24,7 @@ public static class Export
 
     private static string Md(string s) => s.Replace("|", "\\|").Replace("\r", " ").Replace("\n", " ");
 
-    public static string Markdown(AnalysisResult r, IEnumerable<string>? reputation = null)
+    public static string Markdown(AnalysisResult r)
     {
         var sb = new StringBuilder();
         sb.AppendLine($"# Crypton File Triage raporu — {Md(r.FileName)}");
@@ -79,14 +68,6 @@ public static class Export
         sb.AppendLine("## IOC (etkisizleştirilmiş)");
         sb.AppendLine();
         foreach (var i in r.Iocs) sb.AppendLine($"- {i.TypeName}: `{i.Defanged}`");
-        var rep2 = reputation?.ToList();
-        if (rep2 is { Count: > 0 })
-        {
-            sb.AppendLine();
-            sb.AppendLine("## Çevrimiçi itibar");
-            sb.AppendLine();
-            foreach (var l in rep2) sb.AppendLine("- " + Md(l));
-        }
         return sb.ToString();
     }
 }

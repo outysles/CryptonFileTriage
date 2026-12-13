@@ -1,11 +1,9 @@
-using System.IO.Compression;
-using System.Net;
+﻿using System.IO.Compression;
 using System.Text;
 using Crypton.FileTriage.Containers;
 using Crypton.FileTriage.Office;
 using Crypton.FileTriage.Pdf;
 using Crypton.FileTriage.Pe;
-using Crypton.FileTriage.Reputation;
 
 namespace Crypton.FileTriage.Tests;
 
@@ -290,8 +288,6 @@ public class StringAndIocTests
         Assert.Equal("\"'+1\"", Export.CsvCell("+1"));
         Assert.Equal("\"'@SUM(1)\"", Export.CsvCell("@SUM(1)"));
         Assert.Equal("\"a\"\"b\"", Export.CsvCell("a\"b"));
-        var r = new FileAnalyzer().Analyze(Encoding.ASCII.GetBytes("=HYPERLINK(\"http://x.example.invalid\")"), "=evil.txt");
-        Assert.Contains("\"'=evil.txt\"", Export.IocCsv(r, true));
     }
 
     [Fact]
@@ -420,80 +416,6 @@ public class ContainerTests
         var r = new FileAnalyzer().Analyze(rtf, "belge.rtf");
         Assert.Contains(r.Findings, f => f.Title.Contains("Equation.3"));
         Assert.Contains(r.Findings, f => f.Title.Contains("objupdate"));
-    }
-}
-
-public class ReputationAndSettingsTests
-{
-    private sealed class FakeHandler(Func<HttpRequestMessage, HttpResponseMessage> f) : HttpMessageHandler
-    {
-        public List<(HttpRequestMessage req, string body)> Seen { get; } = new();
-        protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken ct)
-        {
-            Seen.Add((request, request.Content == null ? "" : await request.Content.ReadAsStringAsync(ct)));
-            return f(request);
-        }
-    }
-
-    private const string Hash = "275a021bbfb6489e54d471899f7db9d1663fc695ec2fe2a2c4538aabf651fd0f";
-
-    [Fact]
-    public async Task OnlyHashIsSent_AndResultsParsed()
-    {
-        var h = new FakeHandler(req => req.RequestUri!.Host switch
-        {
-            "mb-api.abuse.ch" => new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent("{\"query_status\":\"ok\",\"data\":[{\"signature\":\"TestFamily\",\"file_type\":\"exe\"}]}") },
-            _ => new HttpResponseMessage(HttpStatusCode.NotFound),
-        });
-        var svc = ReputationService.Create(new HttpClient(h), "abc", "vt");
-        var res = await svc.LookupAsync(Hash, CancellationToken.None);
-        Assert.Equal(RepStatus.Kotu, res[0].Status);
-        Assert.Contains("TestFamily", res[0].Message);
-        Assert.Equal(RepStatus.KayitYok, res[1].Status);
-        Assert.Equal("query=get_info&hash=" + Hash, h.Seen[0].body);
-        Assert.Equal("abc", h.Seen[0].req.Headers.GetValues("Auth-Key").Single());
-        Assert.EndsWith("/api/v3/files/" + Hash, h.Seen[1].req.RequestUri!.AbsoluteUri);
-        Assert.Equal("", h.Seen[1].body);
-    }
-
-    [Fact]
-    public async Task VirusTotal_StatsAndErrors()
-    {
-        var h = new FakeHandler(_ => new HttpResponseMessage(HttpStatusCode.OK)
-        {
-            Content = new StringContent("{\"data\":{\"attributes\":{\"last_analysis_stats\":{\"malicious\":5,\"suspicious\":1,\"harmless\":0,\"undetected\":60}}}}"),
-        });
-        var r = await new VirusTotalProvider(new HttpClient(h), "k").LookupAsync(Hash, CancellationToken.None);
-        Assert.Equal(RepStatus.Kotu, r.Status);
-        Assert.Contains("5 motor", r.Message);
-
-        var limited = await new VirusTotalProvider(new HttpClient(new FakeHandler(_ => new HttpResponseMessage(HttpStatusCode.TooManyRequests))), "k").LookupAsync(Hash, CancellationToken.None);
-        Assert.Equal(RepStatus.Limit, limited.Status);
-        var bad = await new MalwareBazaarProvider(new HttpClient(new FakeHandler(_ => new HttpResponseMessage(HttpStatusCode.OK) { Content = new StringContent("<html>") })), "k").LookupAsync(Hash, CancellationToken.None);
-        Assert.Equal(RepStatus.Hata, bad.Status);
-    }
-
-    [Fact]
-    public async Task InvalidHash_Rejected()
-    {
-        var svc = new ReputationService(Array.Empty<IReputationProvider>());
-        await Assert.ThrowsAsync<ArgumentException>(() => svc.LookupAsync("not-a-hash", CancellationToken.None));
-    }
-
-    [Fact]
-    public void Settings_KeysEncryptedWithDpapi_OnlineOffByDefault()
-    {
-        var dir = Path.Combine(Path.GetTempPath(), "ft-set-" + Guid.NewGuid());
-        try
-        {
-            var s = new SettingsStore(dir);
-            Assert.False(s.Settings.OnlineEnabled);
-            s.SetKey(SettingsStore.VirusTotal, "gizli-anahtar-123");
-            s.Save();
-            Assert.DoesNotContain("gizli-anahtar-123", File.ReadAllText(s.FilePath));
-            Assert.Equal("gizli-anahtar-123", new SettingsStore(dir).GetKey(SettingsStore.VirusTotal));
-        }
-        finally { if (Directory.Exists(dir)) Directory.Delete(dir, true); }
     }
 }
 

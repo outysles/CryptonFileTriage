@@ -1,4 +1,4 @@
-# Crypton File Triage — Kullanım Kılavuzu
+﻿# Crypton File Triage — Kullanım Kılavuzu
 
 Crypton File Triage, şüpheli bir dosyayı **açmadan ve çalıştırmadan** statik olarak inceler ve açıp açmamanız konusunda bir risk kararı verir.
 
@@ -7,7 +7,7 @@ Crypton File Triage, şüpheli bir dosyayı **açmadan ve çalıştırmadan** st
 - Dosya **asla çalıştırılmaz, görüntülenmez (render edilmez) ve otomatik açılmaz**. Yalnızca baytları okunur.
 - Arşiv ve Office içerikleri **diske çıkarılmaz**; bellekte okunur.
 - .NET dosyaları yüklenmez (Assembly.Load yok); yalnızca meta veri okunur.
-- Varsayılan olarak **ağ bağlantısı yoktur**. Çevrimiçi sorgu yalnızca Ayarlar'dan açılırsa ve "Karmayı sorgula" düğmesine basıp onay verirseniz yapılır; yalnızca **SHA-256 karması** gönderilir.
+- Uygulama **ağ bağlantısı kurmaz**; dosyalar ve karmaları hiçbir yere gönderilmez.
 - İnceleme geçmişi yalnızca bellekte tutulur; uygulama kapanınca silinir.
 
 ## Dosya inceleme
@@ -17,9 +17,6 @@ Crypton File Triage, şüpheli bir dosyayı **açmadan ve çalıştırmadan** st
    - **Özet:** Karar (Yüksek / Orta / Düşük / Bilgi), puan, öneri (**Açma / Sandbox'ta aç / Açılabilir**) ve ağırlıklı gerekçeler.
    - **Dosya:** Gerçek tür (sihirli baytlar) ve uzantı uyumu, boyut, entropi, SHA-256 / SHA-1 / MD5, dijital imza.
    - **PE / PDF / Office / Arşiv / Betik / LNK / RTF / Disk imajı:** Dosya türüne göre yapı ayrıntıları (sekme adı türe göre değişir).
-   - **Dizeler:** ASCII ve UTF-16 dizeler; URL, IP, şüpheli API, dosya yolu, kayıt defteri ve Base64 dizeleri vurgulanır. Filtre kutusu ve "Yalnızca işaretliler" seçeneği vardır.
-   - **IOC:** URL, alan adı, IP, e-posta ve karmalar; etkisiz (defanged) ve ham olarak kopyalanabilir veya CSV olarak kaydedilebilir.
-   - **İtibar:** İsteğe bağlı MalwareBazaar / VirusTotal karma sorgusu.
 
 ## Karar ve öneri
 
@@ -47,14 +44,8 @@ Ağırlıklar: yüksek 40, orta 15, düşük 5 puan. "Risk göstergesi bulunamad
 ## Dışa aktarma
 
 - **Rapor (Markdown):** Karar, bulgular, yapı tabloları ve etkisiz IOC listesi.
-- **Bulgular (CSV)** ve **IOC (CSV)**: Excel'de açılabilir (UTF-8 BOM, `;` ayırıcı). `= + - @` ile başlayan hücrelerin başına `'` eklenerek formül enjeksiyonu önlenir.
+- **Bulgular (CSV)**: Excel'de açılabilir (UTF-8 BOM, `;` ayırıcı). `= + - @` ile başlayan hücrelerin başına `'` eklenerek formül enjeksiyonu önlenir.
 - **Kaydet…:** Dosyanın birebir kopyasını kaydeder. Onay kutusu işaretlenmeden etkinleşmez; kopya da özgün dosya kadar tehlikelidir.
-
-## Çevrimiçi itibar (isteğe bağlı)
-
-1. **Ayarlar** → "Çevrimiçi karma itibar sorgusunu etkinleştir".
-2. abuse.ch Auth-Key (MalwareBazaar, ücretsiz: auth.abuse.ch) ve/veya VirusTotal API anahtarı girin. Anahtarlar Windows DPAPI (CurrentUser) ile şifrelenerek `%APPDATA%\CryptonFileTriage\settings.json` içinde saklanır.
-3. **İtibar** sekmesinde **Karmayı sorgula**. "Kayıt yok" sonucu dosyanın zararsız olduğunu göstermez; hedefli saldırılarda kullanılan dosyalar genellikle hiçbir veritabanında yoktur.
 
 ## Sınırlamalar
 

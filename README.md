@@ -1,4 +1,4 @@
-# Crypton File Triage
+﻿# Crypton File Triage
 
 Şüpheli dosyaları **açmadan ve çalıştırmadan** statik olarak inceleyen Windows masaüstü uygulaması. Windows çalıştırılabilirleri (exe/dll/sys/scr), PDF, Office (eski OLE doc/xls/ppt ve OOXML docx/xlsm/pptm…), ZIP, RTF, LNK, betikler (js/vbs/hta/ps1/bat) ve ISO dosyalarını inceler; **Yüksek / Orta / Düşük / Bilgi** risk kararı ve **Açma / Sandbox'ta aç / Açılabilir** önerisi verir.
 
@@ -11,8 +11,7 @@
 - PDF: riskli anahtar sözcük sayıları (FlateDecode akışlarının içi dahil), URL'ler, artımlı güncellemeler
 - Office: VBA modülleri ve kaynak metni (MS-OVBA açma), otomatik makrolar, uzak şablon enjeksiyonu, harici OLE, DDE, ActiveX, gömülü nesneler, Excel 4.0 (XLM) makroları, şifreleme
 - Betik / LNK / ZIP / ISO / RTF incelemesi, PowerShell -EncodedCommand çözme
-- Dizeler (URL, IP, API, yol, Base64 vurgulama), IOC (etkisiz + ham), CSV (formül enjeksiyonuna karşı korumalı) ve Markdown rapor
-- İsteğe bağlı MalwareBazaar / VirusTotal karma sorgusu (varsayılan kapalı, yalnızca karma gönderilir, anahtarlar DPAPI ile şifreli)
+- Bulgular CSV (formül enjeksiyonuna karşı korumalı) ve Markdown rapor
 
 Ayrıntılar ve sınırlamalar: [docs/KULLANIM.md](docs/KULLANIM.md)
 
@@ -28,7 +27,7 @@ powershell -STA -ExecutionPolicy Bypass -File assets\make-icon.ps1   # logo-draw
 
 ## Proje yapısı
 
-- `src/Crypton.FileTriage.Core` — analiz motoru (PE, PDF, OLE/CFB, VBA, OOXML, ZIP/ISO, LNK, RTF, betik, karar, dışa aktarma, itibar)
+- `src/Crypton.FileTriage.Core` — analiz motoru (PE, PDF, OLE/CFB, VBA, OOXML, ZIP/ISO, LNK, RTF, betik, karar, dışa aktarma)
 - `src/CryptonFileTriage` — WPF/MVVM arayüz
 - `tests/Crypton.FileTriage.Tests` — xUnit testleri; tüm örnekler kodla üretilen **sentetik** verilerdir (gerçek zararlı yok)
 

@@ -1,4 +1,4 @@
-using System.Globalization;
+﻿using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
@@ -15,6 +15,17 @@ public sealed class InverseBoolConverter : IValueConverter
 {
     public object Convert(object value, Type t, object p, CultureInfo c) => value is not true;
     public object ConvertBack(object value, Type t, object p, CultureInfo c) => value is not true;
+}
+
+/// <summary>0–100 puanı, parametre (piksel) genişliğine oranlar; varsayılan 160.</summary>
+public sealed class ScoreWidthConverter : IValueConverter
+{
+    public object Convert(object value, Type t, object? p, CultureInfo c)
+    {
+        var full = p is string s && double.TryParse(s, NumberStyles.Float, CultureInfo.InvariantCulture, out var w) ? w : 160;
+        return value is int score ? full * Math.Clamp(score, 0, 100) / 100.0 : 0.0;
+    }
+    public object ConvertBack(object value, Type t, object p, CultureInfo c) => throw new NotSupportedException();
 }
 
 public sealed class NullToVisConverter : IValueConverter
