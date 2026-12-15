@@ -2,20 +2,16 @@
 
 > Şüpheli dosyaları açmadan / çalıştırmadan statik triyaj — PE, Office, PDF, ZIP, LNK, betik, ISO.
 
-![Özet](docs/screenshot-ozet.png)
+![Crypton File Triage](docs/hero.jpg)
 
-![Office](docs/screenshot-office.png)
-
-![PE](docs/screenshot-pe.png)
-
-**Yüksek / Orta / Düşük / Bilgi** risk kararı ve **Açma / Sandbox’ta aç / Açılabilir** önerisi. WPF / .NET 10, Türkçe arayüz.
+**Crypton File Triage**, şüpheli dosyaları **çevrimdışı ve salt statik** inceler: dosyayı asla çalıştırmaz veya tam olarak açmaz. **Yüksek / Orta / Düşük / Bilgi** risk kararı ve **Açma / Sandbox’ta aç / Açılabilir** önerisi verir. WPF / .NET 10, Türkçe arayüz.
 
 ## Öne çıkanlar
 
-- Windows çalıştırılabilirleri, PDF, Office (OLE + OOXML), ZIP, RTF, LNK, js/vbs/hta/ps1/bat, ISO
-- Makro / uzak şablon / şüpheli PDF eylemleri
-- Hash + IOC dışa aktarma
-- Telemetri yok; dosyalar çalıştırılmaz
+- **Çok format** — exe/dll/sys, PDF, Office (OLE + OOXML), ZIP, RTF, LNK, js/vbs/hta/ps1/bat, ISO
+- **Derin sinyal** — makro, uzak şablon, şüpheli PDF eylemleri, iç içe arşiv
+- **Hızlı karar** — gerekçeli bulgular; hash + IOC dışa aktarma
+- **Güvenli varsayılan** — telemetri yok; dosyalar yürütülmez
 
 ## Hızlı başlangıç
 
@@ -25,3 +21,7 @@ powershell -ExecutionPolicy Bypass -File .\build.ps1
 ```
 
 Ayrıntılar: [docs/KULLANIM.md](docs/KULLANIM.md)
+
+## Yetkili kullanım
+
+Yalnızca yazılı yetkiniz olan sistemlerde veya size ait örneklerde kullanın. Araç savunma ve triyaj içindir; kötüye kullanım sorumluluğu kullanıcıya aittir.
